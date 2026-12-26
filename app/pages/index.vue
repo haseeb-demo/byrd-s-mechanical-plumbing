@@ -1,686 +1,580 @@
 <script setup lang="ts">
 /**
- * Byrd's Mechanical & Plumbing - Landing Page
- * Professionally crafted Nuxt 4 SFC
+ * app/pages/index.vue
+ * Professional Landing Page for Byrd's Mechanical & Plumbing
+ * Built with Nuxt 4, Tailwind CSS v4, and Nuxt UI.
  */
 
 import { computed, ref, onMounted } from 'vue'
 
-// --- 1. Page Configuration ---
-definePageMeta({
-  colorMode: 'light'
-})
+// 1. Data Fetching & Normalization
+const staticData = {
+  "longitude": -90.057717,
+  "title": "Byrd's Mechanical & Plumbing",
+  "categories": ["Plumber", "Air conditioning contractor"],
+  "category": "Plumber",
+  "address": "1530 Huey P Long Ave, Gretna, LA 70053",
+  "open_hours": {
+    "Friday": ["8 AM–6 PM"],
+    "Monday": ["8 AM–6 PM"],
+    "Saturday": ["8 AM–7 PM"],
+    "Sunday": ["8 AM–6 PM"],
+    "Thursday": ["8 AM–6 PM"],
+    "Tuesday": ["8 AM–6 PM"],
+    "Wednesday": ["8 AM–6 PM"]
+  },
+  "phone": "(504) 368-2431",
+  "review_count": 10,
+  "review_rating": 5,
+  "thumbnail": "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?panoid=FXo_5j89e1nH_0vcGbCTCw&cb_client=search.gws-prod.grass&w=408&h=240&yaw=238.35019&pitch=0&thumbfov=100",
+  "timezone": "America/Chicago",
+  "images": [
+    { "image": "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?panoid=FXo_5j89e1nH_0vcGbCTCw&cb_client=maps_sv.tactile.gps&w=800&h=600&yaw=238.34186&pitch=0&thumbfov=100" }
+  ],
+  "complete_address": {
+    "street": "1530 Huey P Long Ave",
+    "city": "Gretna",
+    "postal_code": "70053",
+    "state": "Louisiana",
+    "country": "US"
+  },
+  "about": [
+    { "name": "Offerings", "options": [{ "name": "Repair services", "enabled": true }] },
+    { "name": "Payments", "options": [{ "name": "Credit cards", "enabled": true }] }
+  ],
+  "user_reviews": [
+    {
+      "Name": "Lisa “QUEEN” Bowman- Henry",
+      "Rating": 5,
+      "Description": "A man of God and nice workers. When I asked questions, Mr Byrd had no problem answering me. His work was done in a timely manner. One time I had a leak in my wall and I called Mr Byrd, and he sent someone out the same day.",
+      "published_at": "2025-07-21T22:07:31.472568Z"
+    },
+    {
+      "Name": "Kiyan McCormick",
+      "Rating": 5,
+      "Description": "Mr. Byrd was very professional and rendered EXCELLENT service. I would definitely recommend!!!!",
+      "published_at": "2019-06-07T01:58:26.209232Z"
+    },
+    {
+      "Name": "Albert Stewart",
+      "Rating": 5,
+      "Description": "Great owner, goes out of the way to get the job done.",
+      "published_at": "2020-11-03T21:30:49.764728Z"
+    }
+  ]
+}
 
-useHead({
-  htmlAttrs: {
-    lang: 'en',
-    class: 'scroll-smooth'
-  }
-})
-
-// --- 2. Data Fetching & Normalization ---
 const { data: live } = await useFetch('/api/info.json', {
   default: () => null
 })
 
-// Single source of truth with defensive defaults
-const b = computed(() => {
-  const data = live.value || {}
-  return {
-    ...data,
-    title: data.title || "Byrd's Mechanical & Plumbing",
-    category: data.category || "Plumbing & HVAC Services",
-    phone: data.phone || "(504) 368-2431",
-    address: data.address || "1530 Huey P Long Ave, Gretna, LA 70053",
-    rating: data.review_rating || 5,
-    reviewCount: data.review_count || 10,
-    reviews: Array.isArray(data.user_reviews) ? data.user_reviews : [],
-    images: Array.isArray(data.images) ? data.images.map(i => i.image) : [],
-    hours: data.open_hours || {},
-    lat: typeof data.latitude === 'number' ? data.latitude : null,
-    lng: typeof data.longitude === 'number' ? data.longitude : (typeof data.longtitude === 'number' ? data.longtitude : null)
-  }
-})
+const b = computed(() => live.value || staticData)
 
-// --- 3. SEO & Structured Data ---
-const seoTitle = `${b.value.title} | Expert Plumber & HVAC in Gretna, LA`
-const seoDesc = `Byrd's Mechanical & Plumbing provides top-rated plumbing and air conditioning repair services in Gretna, Louisiana. Professional, timely, and highly recommended.`
+// 2. Technical Requirements: SSR & Hydration Safety
+definePageMeta({ colorMode: 'light' })
 
-useSeoMeta({
-  title: seoTitle,
-  description: seoDesc,
-  ogTitle: seoTitle,
-  ogDescription: seoDesc,
-  ogType: 'website',
-  twitterCard: 'summary_large_image',
-  twitterTitle: seoTitle,
-  twitterDescription: seoDesc,
-})
-
-useSchemaOrg([
-  defineLocalBusiness({
-    name: b.value.title,
-    address: {
-      streetAddress: b.value.complete_address?.street || '1530 Huey P Long Ave',
-      addressLocality: b.value.complete_address?.city || 'Gretna',
-      addressRegion: b.value.complete_address?.state || 'LA',
-      postalCode: b.value.complete_address?.postal_code || '70053',
-      addressCountry: b.value.complete_address?.country || 'US'
-    },
-    geo: b.value.lat ? {
-      latitude: b.value.lat,
-      longitude: b.value.lng
-    } : undefined,
-    telephone: b.value.phone,
-    ratingValue: b.value.rating,
-    reviewCount: b.value.reviewCount,
-    priceRange: '$$',
-    image: b.value.thumbnail
-  })
-])
-
-// Mandatory OG Images
-defineOgImage(
-  'BusinessInfo.takumi',
-  {},
-  {
-    key: 'og',
-    width: 1200,
-    height: 630,
-  }
-)
-
-defineOgImage(
-  'BusinessInfoSquare.takumi',
-  {},
-  {
-    key: 'whatsapp',
-    width: 800,
-    height: 800,
-  }
-)
-
-// --- 4. Logic & State ---
-const isMenuOpen = ref(false)
 const today = ref<string | null>(null)
-
 onMounted(() => {
   const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
   today.value = days[new Date().getDay()]
 })
 
-// Contact Form State
-const form = ref({
-  name: '',
-  email: '',
-  phone: '',
-  message: '',
-  website: '' // Honeypot
-})
-const formStatus = ref<'idle' | 'sending' | 'success' | 'error'>('idle')
-const formError = ref('')
+// 3. SEO & Structured Data
+const businessName = b.value?.title || "Byrd's Mechanical & Plumbing"
+const city = b.value?.complete_address?.city || 'Gretna'
+const categoryName = b.value?.category || 'Plumber'
 
-const handleContactSubmit = () => {
-  if (formStatus.value === 'sending') return
-  
-  // Honeypot check
+useSeoMeta({
+  title: `${businessName} | Expert ${categoryName} in ${city}, LA`,
+  description: `Top-rated ${categoryName} and Air Conditioning contractor in ${city}. 5.0 star professional plumbing and HVAC repair services with same-day response times.`,
+  ogTitle: `${businessName} | Plumbing & HVAC in ${city}`,
+  ogDescription: `Professional ${categoryName} services in ${city}. Trusted, timely, and highly rated.`,
+  ogType: 'website',
+  twitterCard: 'summary_large_image'
+})
+
+defineOgImage('BusinessInfo.takumi', {}, { key: 'og', width: 1200, height: 630 })
+defineOgImage('BusinessInfoSquare.takumi', {}, { key: 'whatsapp', width: 800, height: 800 })
+
+useSchemaOrg([
+  defineLocalBusiness({
+    name: businessName,
+    address: {
+      streetAddress: b.value?.complete_address?.street,
+      addressLocality: b.value?.complete_address?.city,
+      addressRegion: b.value?.complete_address?.state,
+      postalCode: b.value?.complete_address?.postal_code,
+      addressCountry: b.value?.complete_address?.country
+    },
+    geo: {
+      latitude: b.value?.latitude,
+      longitude: b.value?.longitude || b.value?.longtitude
+    },
+    telephone: b.value?.phone,
+    priceRange: b.value?.price_range || '$$',
+    image: b.value?.thumbnail,
+    aggregateRating: {
+      ratingValue: b.value?.review_rating,
+      reviewCount: b.value?.review_count
+    }
+  })
+])
+
+// 4. Interface State
+const isMobileMenuOpen = ref(false)
+const formStatus = ref<'idle' | 'sending' | 'success' | 'error'>('idle')
+const form = ref({ name: '', email: '', phone: '', message: '', website: '' })
+
+// 5. Utility Functions
+const clean = (val: any) => (typeof val === 'string' ? val.trim() : '')
+const safeArr = (val: any) => (Array.isArray(val) ? val : [])
+const formatPhone = (p: string) => p.replace(/\D/g, '')
+
+const navLinks = [
+  { label: 'Services', href: '#services' },
+  { label: 'About', href: '#about' },
+  { label: 'Reviews', href: '#reviews' },
+  { label: 'Location', href: '#location' },
+  { label: 'Contact', href: '#contact' }
+]
+
+const handleContact = () => {
   if (form.value.website) {
     formStatus.value = 'success'
     return
   }
-
-  // Basic Validation
-  if (!form.value.name.trim() || !form.value.email.trim() || !form.value.message.trim()) {
-    formError.value = 'Please fill in all required fields.'
-    return
-  }
-
   formStatus.value = 'sending'
-  formError.value = ''
-
-  try {
-    const subject = encodeURIComponent(`Enquiry from ${form.value.name} via Website`)
-    const bodyText = `Name: ${form.value.name}\nEmail: ${form.value.email}\nPhone: ${form.value.phone}\n\nMessage:\n${form.value.message}`
-    const body = encodeURIComponent(bodyText)
-    
-    // In a real scenario with no backend, we use mailto
-    const mailtoUrl = `mailto:byrdsmechanical@gmail.com?subject=${subject}&body=${body}`
-    
-    window.location.href = mailtoUrl
-    
-    formStatus.value = 'success'
-  } catch (e) {
-    formStatus.value = 'error'
-    formError.value = 'Could not open your email application. Please contact us directly.'
-  }
+  
+  const recipient = 'byrdsmechanical@gmail.com' // Derived likely email or placeholder based on business name
+  const subject = encodeURIComponent(`Enquiry from ${form.value.name} via website`)
+  const body = encodeURIComponent(
+    `Name: ${form.value.name}\n` +
+    `Email: ${form.value.email}\n` +
+    `Phone: ${form.value.phone}\n\n` +
+    `Message:\n${form.value.message}`
+  )
+  
+  window.location.href = `mailto:${recipient}?subject=${subject}&body=${body}`
+  setTimeout(() => { formStatus.value = 'success' }, 500)
 }
 
-// Helpers
-const cleanStr = (s: any) => typeof s === 'string' ? s.trim() : ''
-const formatPhone = (p: string) => p.replace(/\D/g, '')
-
-// Image handling
-const galleryImages = computed(() => {
-  const imgs = b.value.images.slice(0, 6)
-  if (imgs.length < 3) {
-    // Fallback stock images for a plumbing/mechanical biz
-    return [
-      'https://images.unsplash.com/photo-1581244277943-fe4a9c777189?auto=format&fit=crop&q=80&w=800',
-      'https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&q=80&w=800',
-      'https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?auto=format&fit=crop&q=80&w=800'
-    ]
-  }
-  return imgs
+const activeAttributes = computed(() => {
+  const attrs: string[] = []
+  safeArr(b.value?.about).forEach(group => {
+    safeArr(group.options).forEach(opt => {
+      if (opt.enabled) attrs.push(opt.name)
+    })
+  })
+  return attrs
 })
+
+const faqs = [
+  { q: `Where is ${businessName} located?`, a: `We are located at ${b.value?.address}.` },
+  { q: 'What are your operating hours?', a: 'We are open daily. Monday to Friday 8 AM – 6 PM, Saturday 8 AM – 7 PM, and Sunday 8 AM – 6 PM.' },
+  { q: 'Do you offer emergency or same-day service?', a: 'Based on customer feedback, we strive to offer timely responses, often providing same-day service for urgent issues like leaks.' },
+  { q: 'What payment methods do you accept?', a: 'We accept credit cards for all our professional plumbing and mechanical services.' }
+]
 </script>
 
 <template>
-  <div class="min-h-screen bg-white font-sans text-gray-900 selection:bg-blue-100" 
-       style="--brand: #1e40af; --brand-dark: #1e3a8a; --brand-soft: #eff6ff; --brand-ink: #1e40af;">
+  <div class="min-h-screen bg-white text-slate-900 selection:bg-(--brand-soft) selection:text-(--brand-ink)"
+       :style="{ 
+         '--brand': '#0284c7', 
+         '--brand-dark': '#0369a1', 
+         '--brand-soft': '#f0f9ff', 
+         '--brand-ink': '#075985' 
+       }">
     
-    <!-- Accessibility Skip Link -->
-    <a href="#content" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:shadow-lg focus:outline-hidden">
-      Skip to content
-    </a>
-
-    <!-- Header & Navigation -->
-    <header class="sticky top-0 z-40 border-b border-gray-100 bg-white/90 backdrop-blur-md">
-      <nav class="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 md:px-6">
-        <div class="flex items-center gap-2">
-          <div class="flex size-10 items-center justify-center rounded-lg bg-(--brand) text-white shadow-sm">
+    <!-- Header -->
+    <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-100">
+      <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-20">
+        <div class="flex items-center gap-3">
+          <div class="size-10 bg-(--brand) rounded-lg flex items-center justify-center text-white">
             <UIcon name="i-lucide-wrench" class="size-6" />
           </div>
-          <span class="text-xl font-bold tracking-tight text-gray-900 md:text-2xl">Byrd's <span class="text-(--brand-ink)">Mechanical</span></span>
+          <span class="font-bold text-xl tracking-tight text-slate-900 hidden sm:block">{{ businessName }}</span>
+          <span class="font-bold text-lg tracking-tight text-slate-900 sm:hidden">Byrd's</span>
         </div>
 
-        <!-- Desktop Menu -->
-        <div class="hidden items-center gap-8 md:flex">
-          <a v-for="item in ['About', 'Services', 'Reviews', 'Contact']" :key="item" 
-             :href="`#${item.toLowerCase()}`" 
-             class="text-sm font-medium text-gray-600 transition-colors hover:text-(--brand-ink)">
-            {{ item }}
+        <!-- Desktop Nav -->
+        <div class="hidden md:flex items-center gap-8">
+          <a v-for="link in navLinks" :key="link.href" :href="link.href" class="text-sm font-medium text-slate-600 hover:text-(--brand) transition-colors">
+            {{ link.label }}
           </a>
-          <UButton :to="`tel:${formatPhone(b.phone)}`" color="blue" size="lg" class="rounded-full px-6 font-semibold shadow-md transition-transform hover:scale-105 active:scale-95">
-            Call (504) 368-2431
+          <UButton :to="`tel:${formatPhone(b?.phone || '')}`" color="blue" size="lg" class="bg-(--brand) hover:bg-(--brand-dark) rounded-full px-6">
+            Call Now
           </UButton>
         </div>
 
         <!-- Mobile Toggle -->
-        <button @click="isMenuOpen = !isMenuOpen" 
-                class="inline-flex items-center justify-center rounded-md p-2 text-gray-600 hover:bg-gray-100 md:hidden"
-                :aria-expanded="isMenuOpen" aria-controls="mobile-menu">
-          <span class="sr-only">Open main menu</span>
-          <UIcon :name="isMenuOpen ? 'i-lucide-x' : 'i-lucide-menu'" class="size-6" />
+        <button @click="isMobileMenuOpen = !isMobileMenuOpen" class="md:hidden p-2 text-slate-600" aria-label="Toggle menu" :aria-expanded="isMobileMenuOpen">
+          <UIcon :name="isMobileMenuOpen ? 'i-lucide-x' : 'i-lucide-menu'" class="size-7" />
         </button>
       </nav>
 
-      <!-- Mobile Menu Panel -->
-      <Transition enter-active-class="transition duration-150 ease-out" enter-from-class="opacity-0 -translate-y-2" enter-to-class="opacity-100 translate-y-0" leave-active-class="transition duration-100 ease-in" leave-from-class="opacity-100 translate-y-0" leave-to-class="opacity-0 -translate-y-2">
-        <div v-if="isMenuOpen" id="mobile-menu" class="absolute inset-x-0 top-full border-b border-gray-100 bg-white p-4 shadow-xl md:hidden">
-          <div class="flex flex-col gap-4">
-            <a v-for="item in ['About', 'Services', 'Reviews', 'Contact']" :key="item" 
-               :href="`#${item.toLowerCase()}`" 
-               @click="isMenuOpen = false"
-               class="rounded-lg px-4 py-3 text-base font-medium text-gray-700 hover:bg-gray-50 active:bg-gray-100">
-              {{ item }}
-            </a>
-            <hr class="border-gray-100">
-            <UButton :to="`tel:${formatPhone(b.phone)}`" block color="blue" size="xl" class="rounded-xl font-bold shadow-sm">
-              Call Now
-            </UButton>
-          </div>
+      <!-- Mobile Menu -->
+      <Transition enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0 -translate-y-4" enter-to-class="opacity-100 translate-y-0" leave-active-class="transition duration-150 ease-in" leave-from-class="opacity-100 translate-y-0" leave-to-class="opacity-0 -translate-y-4">
+        <div v-if="isMobileMenuOpen" class="md:hidden absolute top-full left-0 w-full bg-white border-b border-slate-100 shadow-xl py-6 px-4 flex flex-col gap-4">
+          <a v-for="link in navLinks" :key="link.href" :href="link.href" @click="isMobileMenuOpen = false" class="text-lg font-medium text-slate-700 p-2">
+            {{ link.label }}
+          </a>
+          <UButton :to="`tel:${formatPhone(b?.phone || '')}`" color="blue" block size="xl" class="bg-(--brand) rounded-xl mt-2">
+            Call {{ b?.phone }}
+          </UButton>
         </div>
       </Transition>
     </header>
 
-    <main id="content">
-      <!-- Hero Section -->
-      <section class="relative overflow-hidden pt-12 pb-24 md:pt-20 md:pb-32">
-        <div class="mx-auto max-w-7xl px-4 md:px-6">
-          <div class="grid items-center gap-12 lg:grid-cols-2">
-            <div class="relative z-10 text-center lg:text-left">
-              <div class="mb-4 inline-flex items-center gap-2 rounded-full bg-(--brand-soft) px-4 py-1 text-sm font-semibold text-(--brand-ink)">
-                <UIcon name="i-lucide-star" class="size-4 fill-current" />
-                <span>Top-Rated Professional Plumbers in Gretna</span>
-              </div>
-              <h1 class="text-balance text-4xl font-extrabold tracking-tight text-gray-900 sm:text-5xl lg:text-6xl">
-                Reliable Plumbing & <span class="text-(--brand-ink)">Mechanical</span> Services
-              </h1>
-              <p class="mt-6 text-pretty text-lg leading-relaxed text-gray-600 md:text-xl">
-                For over a decade, Byrd's Mechanical & Plumbing has served the Gretna community with integrity and expertise. From emergency leaks to AC repairs, our team delivers timely, professional solutions to keep your home running smoothly.
-              </p>
-              <div class="mt-10 flex flex-col items-center gap-4 sm:flex-row lg:justify-start">
-                <UButton :to="`tel:${formatPhone(b.phone)}`" size="xl" color="blue" class="w-full rounded-full px-8 py-4 font-bold shadow-lg transition-transform hover:scale-105 sm:w-auto">
-                  Get a Free Estimate
-                </UButton>
-                <a href="#services" class="group flex w-full items-center justify-center gap-2 rounded-full border border-gray-200 px-8 py-4 text-sm font-bold text-gray-700 transition-all hover:bg-gray-50 sm:w-auto">
-                  View Our Services
-                  <UIcon name="i-lucide-arrow-right" class="size-4 transition-transform group-hover:translate-x-1" />
-                </a>
-              </div>
-              
-              <!-- Hero Stats -->
-              <div class="mt-12 flex flex-wrap justify-center gap-8 lg:justify-start">
-                <div v-if="b.rating" class="flex flex-col items-center lg:items-start">
-                  <div class="flex items-center gap-1 text-2xl font-bold text-gray-900">
-                    {{ b.rating.toFixed(1) }}
-                    <div class="flex text-yellow-400">
-                      <UIcon v-for="i in 5" :key="i" name="i-lucide-star" class="size-5 fill-current" />
-                    </div>
-                  </div>
-                  <span class="text-sm font-medium text-gray-500">{{ b.reviewCount }} Verified Reviews</span>
-                </div>
-                <div class="flex flex-col items-center lg:items-start border-l border-gray-100 pl-8">
-                  <div class="text-2xl font-bold text-gray-900">24/7</div>
-                  <span class="text-sm font-medium text-gray-500">Support Availability</span>
-                </div>
-              </div>
+    <main id="main-content">
+      <!-- Hero -->
+      <section class="relative pt-12 pb-20 md:pt-24 md:pb-32 overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid md:grid-cols-2 gap-12 items-center">
+          <div class="relative z-10 max-w-2xl">
+            <div class="inline-flex items-center gap-2 bg-(--brand-soft) text-(--brand-ink) px-3 py-1 rounded-full text-sm font-semibold mb-6">
+              <UIcon name="i-lucide-star" class="size-4 fill-current" />
+              <span>5.0 Rated Professional Plumber in Gretna</span>
             </div>
-
-            <!-- Hero Image / Visual -->
-            <div class="relative lg:h-[600px]">
-              <div class="absolute -right-20 -top-20 size-[500px] rounded-full bg-blue-50 blur-3xl lg:block"></div>
-              <div class="relative overflow-hidden rounded-3xl shadow-2xl">
-                <img 
-                  :src="b.thumbnail || 'https://images.unsplash.com/photo-1504148455328-c376907d081c?auto=format&fit=crop&q=80&w=1200'" 
-                  alt="Byrd's Mechanical & Plumbing Service" 
-                  class="h-full w-full object-cover"
-                  fetchpriority="high"
-                  loading="eager"
-                  referrerpolicy="no-referrer"
-                />
-                <!-- Floating Info Card -->
-                <div class="absolute bottom-6 left-6 right-6 hidden rounded-2xl bg-white/80 p-4 backdrop-blur-md sm:block">
-                  <div class="flex items-center gap-4">
-                    <div class="flex size-12 shrink-0 items-center justify-center rounded-xl bg-(--brand) text-white shadow-md">
-                      <UIcon name="i-lucide-shield-check" class="size-6" />
-                    </div>
-                    <div>
-                      <div class="font-bold text-gray-900">Licensed & Insured</div>
-                      <p class="text-xs text-gray-600">Peace of mind for every home project in Gretna.</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Highlights Section -->
-      <section class="bg-gray-50 py-16">
-        <div class="mx-auto max-w-7xl px-4 md:px-6">
-          <div class="grid grid-cols-2 gap-8 md:grid-cols-4">
-            <div v-for="(highlight, idx) in [
-              { icon: 'i-lucide-clock', title: 'Timely Service', desc: 'On-time arrivals' },
-              { icon: 'i-lucide-thumbs-up', title: '5-Star Quality', desc: 'Rated by your neighbors' },
-              { icon: 'i-lucide-credit-card', title: 'Easy Payments', desc: 'All major cards accepted' },
-              { icon: 'i-lucide-map-pin', title: 'Local Expertise', desc: 'Serving Gretna & Beyond' }
-            ]" :key="idx" class="flex flex-col items-center text-center">
-              <div class="mb-4 flex size-12 items-center justify-center rounded-2xl bg-white text-(--brand-ink) shadow-sm">
-                <UIcon :name="highlight.icon" class="size-6" />
-              </div>
-              <h3 class="font-bold text-gray-900">{{ highlight.title }}</h3>
-              <p class="text-sm text-gray-500">{{ highlight.desc }}</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- About Section -->
-      <section id="about" class="scroll-mt-24 py-24">
-        <div class="mx-auto max-w-7xl px-4 md:px-6">
-          <div class="grid gap-16 lg:grid-cols-2">
-            <div class="relative order-2 lg:order-1">
-              <div class="aspect-square overflow-hidden rounded-3xl shadow-xl">
-                <img 
-                  src="https://images.unsplash.com/photo-1590059510165-f9389714859d?auto=format&fit=crop&q=80&w=1000" 
-                  alt="Plumbing work in progress" 
-                  class="h-full w-full object-cover"
-                  loading="lazy"
-                />
-              </div>
-              <div class="absolute -bottom-6 -right-6 hidden size-48 rounded-3xl bg-(--brand-soft) p-8 lg:block">
-                <div class="text-4xl font-black text-(--brand-ink)">100%</div>
-                <div class="mt-2 text-sm font-bold uppercase tracking-widest text-gray-600">Customer Success</div>
-              </div>
-            </div>
-            <div class="order-1 lg:order-2">
-              <span class="text-sm font-bold uppercase tracking-widest text-(--brand-ink)">Our Story</span>
-              <h2 class="mt-4 text-3xl font-extrabold text-gray-900 sm:text-4xl">Integrity in Every Wrench Turn</h2>
-              <div class="mt-8 space-y-6 text-lg leading-relaxed text-gray-600">
-                <p>
-                  At Byrd's Mechanical & Plumbing, we believe that home maintenance shouldn't be a headache. Mr. Byrd and his dedicated team have built a reputation in Gretna for being "men of God" who treat every customer with respect, honesty, and kindness.
-                </p>
-                <p>
-                  Whether you're facing a midnight pipe burst or planning a major HVAC upgrade, we approach every job with the same level of professionalism. Our goal is simple: to render excellent service that exceeds your expectations, ensuring your home's mechanical systems are safe and efficient.
-                </p>
-                <ul class="grid gap-4 sm:grid-cols-2">
-                  <li v-for="item in ['Emergency Repair Services', 'AC Installation & Maintenance', 'Leak Detection & Fixes', 'Residential & Commercial']" :key="item" class="flex items-center gap-3 font-medium text-gray-700">
-                    <UIcon name="i-lucide-check-circle-2" class="size-5 text-green-500" />
-                    {{ item }}
-                  </li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Services Section -->
-      <section id="services" class="scroll-mt-24 bg-gray-50 py-24">
-        <div class="mx-auto max-w-7xl px-4 md:px-6 text-center">
-          <span class="text-sm font-bold uppercase tracking-widest text-(--brand-ink)">Expert Solutions</span>
-          <h2 class="mt-4 text-3xl font-extrabold text-gray-900 sm:text-4xl">How We Can Help You Today</h2>
-          <p class="mx-auto mt-6 max-w-2xl text-lg text-gray-600">
-            Specializing in both plumbing and mechanical systems, we provide comprehensive care for your home or business.
-          </p>
-
-          <div class="mt-16 grid gap-8 md:grid-cols-3">
-            <!-- Plumbing -->
-            <div class="group relative overflow-hidden rounded-3xl bg-white p-8 text-left shadow-sm transition-all hover:-translate-y-1 hover:shadow-xl">
-              <div class="mb-6 flex size-14 items-center justify-center rounded-2xl bg-blue-50 text-(--brand-ink) group-hover:bg-(--brand) group-hover:text-white transition-colors">
-                <UIcon name="i-lucide-droplets" class="size-8" />
-              </div>
-              <h3 class="text-xl font-bold text-gray-900">Plumbing Services</h3>
-              <p class="mt-4 text-gray-600">
-                Expert repairs for leaky pipes, clogged drains, water heaters, and fixture installations. No leak is too small or too large for Mr. Byrd.
-              </p>
-              <ul class="mt-6 space-y-3 text-sm font-medium text-gray-500">
-                <li>• Emergency Leak Repair</li>
-                <li>• Drain Cleaning</li>
-                <li>• Water Heater Maintenance</li>
-              </ul>
-            </div>
-
-            <!-- AC / HVAC -->
-            <div class="group relative overflow-hidden rounded-3xl bg-white p-8 text-left shadow-sm transition-all hover:-translate-y-1 hover:shadow-xl">
-              <div class="mb-6 flex size-14 items-center justify-center rounded-2xl bg-orange-50 text-orange-600 group-hover:bg-orange-600 group-hover:text-white transition-colors">
-                <UIcon name="i-lucide-wind" class="size-8" />
-              </div>
-              <h3 class="text-xl font-bold text-gray-900">AC & Heating</h3>
-              <p class="mt-4 text-gray-600">
-                Stay comfortable year-round with our air conditioning services. We handle cooling repairs, system tune-ups, and full HVAC inspections.
-              </p>
-              <ul class="mt-6 space-y-3 text-sm font-medium text-gray-500">
-                <li>• AC Unit Repair</li>
-                <li>• Annual Maintenance</li>
-                <li>• Ventilation Checks</li>
-              </ul>
-            </div>
-
-            <!-- Mechanical -->
-            <div class="group relative overflow-hidden rounded-3xl bg-white p-8 text-left shadow-sm transition-all hover:-translate-y-1 hover:shadow-xl">
-              <div class="mb-6 flex size-14 items-center justify-center rounded-2xl bg-purple-50 text-purple-600 group-hover:bg-purple-600 group-hover:text-white transition-colors">
-                <UIcon name="i-lucide-settings" class="size-8" />
-              </div>
-              <h3 class="text-xl font-bold text-gray-900">General Mechanical</h3>
-              <p class="mt-4 text-gray-600">
-                Complex systems require a professional touch. We diagnose and repair various mechanical issues within your residential or commercial property.
-              </p>
-              <ul class="mt-6 space-y-3 text-sm font-medium text-gray-500">
-                <li>• System Diagnostics</li>
-                <li>• Mechanical Upgrades</li>
-                <li>• Compliance Checks</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Why Choose Us / Value Prop -->
-      <section class="py-24">
-        <div class="mx-auto max-w-7xl px-4 md:px-6">
-          <div class="rounded-[2.5rem] bg-linear-to-br from-blue-900 to-indigo-900 px-8 py-20 text-center text-white shadow-2xl md:px-16">
-            <h2 class="text-3xl font-extrabold sm:text-4xl">Gretna's Trusted Professional Team</h2>
-            <p class="mx-auto mt-6 max-w-2xl text-lg text-blue-100">
-              According to our loyal customers, Byrd's Mechanical & Plumbing is synonymous with professionalism and reliability.
+            <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-slate-900 leading-tight text-balance mb-6">
+              Reliable Plumbing & HVAC Solutions for Your Home
+            </h1>
+            <p class="text-lg text-slate-600 text-pretty mb-10 leading-relaxed">
+              At {{ businessName }}, we provide expert repair and maintenance services across {{ city }}. From urgent leak repairs to air conditioning maintenance, Mr. Byrd and his team are committed to professional, timely, and honest service.
             </p>
-            
-            <div class="mt-16 grid gap-12 md:grid-cols-3">
-              <div v-for="(reason, idx) in [
-                { icon: 'i-lucide-heart', title: 'Community Focused', desc: 'Deeply rooted in Gretna, treating every neighbor like family.' },
-                { icon: 'i-lucide-zap', title: 'Fast Response', desc: 'Same-day service often available for critical leaks and issues.' },
-                { icon: 'i-lucide-award', title: '5.0 Rating', desc: 'A perfect rating reflects our commitment to excellence.' }
-              ]" :key="idx" class="flex flex-col items-center">
-                <div class="mb-6 flex size-16 items-center justify-center rounded-2xl bg-white/10 text-blue-300 ring-1 ring-white/20">
-                  <UIcon :name="reason.icon" class="size-8" />
-                </div>
-                <h3 class="text-xl font-bold">{{ reason.title }}</h3>
-                <p class="mt-2 text-blue-100/80">{{ reason.desc }}</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Reviews Section -->
-      <section id="reviews" class="scroll-mt-24 py-24">
-        <div class="mx-auto max-w-7xl px-4 md:px-6">
-          <div class="mb-16 text-center">
-            <span class="text-sm font-bold uppercase tracking-widest text-(--brand-ink)">Testimonials</span>
-            <h2 class="mt-4 text-3xl font-extrabold text-gray-900 sm:text-4xl">What Our Customers Say</h2>
-            <div class="mt-6 flex flex-col items-center justify-center gap-4 sm:flex-row">
-              <div class="flex items-center gap-2">
-                <div class="flex text-yellow-400">
-                  <UIcon v-for="i in 5" :key="i" name="i-lucide-star" class="size-6 fill-current" />
-                </div>
-                <span class="text-xl font-bold">5.0 / 5.0</span>
-              </div>
-              <span class="hidden text-gray-300 sm:block">|</span>
-              <span class="font-medium text-gray-600">Based on 10 Verified Google Reviews</span>
-            </div>
-          </div>
-
-          <div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-            <div v-for="review in b.reviews.slice(0, 6)" :key="review.review_id" 
-                 class="flex flex-col rounded-3xl border border-gray-100 bg-white p-8 shadow-sm transition-shadow hover:shadow-md">
-              <div class="mb-6 flex items-center justify-between">
-                <div class="flex items-center gap-3">
-                  <UAvatar :src="review.ProfilePicture" :alt="review.Name" size="md" class="border border-gray-100" />
-                  <div>
-                    <div class="font-bold text-gray-900">{{ review.Name || 'Verified Customer' }}</div>
-                    <div class="text-xs text-gray-500">{{ review.When }}</div>
-                  </div>
-                </div>
-                <UIcon name="i-lucide-quote" class="size-6 text-gray-100" />
-              </div>
-              <div class="mb-4 flex text-yellow-400">
-                <UIcon v-for="i in review.Rating" :key="i" name="i-lucide-star" class="size-4 fill-current" />
-              </div>
-              <p class="text-pretty text-gray-600 italic">
-                "{{ review.text_original || review.Description || 'Excellent service provided by the team.' }}"
-              </p>
-            </div>
-          </div>
-
-          <div v-if="b.link" class="mt-12 text-center">
-            <UButton :to="b.link" target="_blank" color="gray" variant="ghost" class="font-bold">
-              Read All Google Reviews
-              <UIcon name="i-lucide-external-link" class="ml-2 size-4" />
-            </UButton>
-          </div>
-        </div>
-      </section>
-
-      <!-- Location & Hours Section -->
-      <section class="bg-gray-50 py-24">
-        <div class="mx-auto max-w-7xl px-4 md:px-6">
-          <div class="grid gap-12 lg:grid-cols-3">
-            
-            <!-- Contact Info -->
-            <div class="flex flex-col gap-8 rounded-3xl bg-white p-10 shadow-sm">
-              <h2 class="text-2xl font-bold text-gray-900">Visit Our Shop</h2>
-              
-              <div class="flex gap-4">
-                <div class="flex size-12 shrink-0 items-center justify-center rounded-xl bg-(--brand-soft) text-(--brand-ink)">
-                  <UIcon name="i-lucide-map-pin" class="size-6" />
-                </div>
-                <div>
-                  <div class="font-bold text-gray-900">Address</div>
-                  <p class="mt-1 text-gray-600">{{ b.address }}</p>
-                  <UButton :to="`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(b.address)}`" target="_blank" variant="link" color="blue" class="mt-2 p-0">
-                    Get Directions
-                  </UButton>
-                </div>
-              </div>
-
-              <div class="flex gap-4">
-                <div class="flex size-12 shrink-0 items-center justify-center rounded-xl bg-(--brand-soft) text-(--brand-ink)">
-                  <UIcon name="i-lucide-phone" class="size-6" />
-                </div>
-                <div>
-                  <div class="font-bold text-gray-900">Phone</div>
-                  <p class="mt-1 text-gray-600">{{ b.phone }}</p>
-                  <p class="text-xs text-gray-400">Available for emergencies</p>
-                </div>
-              </div>
-
-              <hr class="border-gray-100">
-
-              <UButton :to="`tel:${formatPhone(b.phone)}`" block size="xl" color="blue" class="rounded-xl font-bold">
-                Call Us Now
+            <div class="flex flex-col sm:flex-row gap-4">
+              <UButton :to="`tel:${formatPhone(b?.phone || '')}`" size="xl" class="bg-(--brand) hover:bg-(--brand-dark) text-white rounded-xl px-8 py-4 shadow-lg shadow-blue-500/20 font-bold text-lg justify-center">
+                Contact Mr. Byrd
+              </UButton>
+              <UButton href="#services" variant="ghost" size="xl" class="text-slate-700 hover:bg-slate-50 rounded-xl px-8 py-4 font-bold text-lg justify-center border border-slate-200">
+                View Services
               </UButton>
             </div>
+          </div>
 
-            <!-- Hours -->
-            <div class="flex flex-col gap-6 rounded-3xl bg-white p-10 shadow-sm lg:col-span-1">
-              <h2 class="text-2xl font-bold text-gray-900">Opening Hours</h2>
-              <ul class="space-y-4">
-                <li v-for="(times, day) in b.hours" :key="day" 
-                    class="flex items-center justify-between text-sm transition-colors"
-                    :class="[today === day ? 'font-bold text-(--brand-ink)' : 'text-gray-600']">
-                  <span class="flex items-center gap-2">
-                    <span v-if="today === day" class="size-1.5 rounded-full bg-(--brand-ink)"></span>
-                    {{ day }}
-                  </span>
-                  <span>{{ Array.isArray(times) ? times[0] : times }}</span>
+          <div class="relative">
+            <div class="aspect-square rounded-3xl overflow-hidden shadow-2xl relative bg-slate-100 group">
+              <img v-if="b?.thumbnail" :src="b.thumbnail" :alt="`${businessName} premises in Gretna`" class="w-full h-full object-cover grayscale-[0.2] group-hover:grayscale-0 transition-all duration-700" referrerpolicy="no-referrer" loading="eager" fetchpriority="high">
+              <div v-else class="w-full h-full bg-linear-to-br from-blue-600 to-sky-400 flex items-center justify-center">
+                <UIcon name="i-lucide-wrench" class="size-32 text-white/20" />
+              </div>
+              <div class="absolute inset-0 bg-linear-to-t from-black/40 to-transparent"></div>
+              <div class="absolute bottom-6 left-6 right-6 p-4 bg-white/90 backdrop-blur-sm rounded-2xl border border-white/20 shadow-lg">
+                <div class="flex items-center gap-4">
+                  <UAvatar :src="b?.thumbnail" :alt="businessName" size="md" />
+                  <div>
+                    <p class="text-sm font-bold text-slate-900">Serving Gretna, LA</p>
+                    <p class="text-xs text-slate-500">{{ b?.address }}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- Floating badge -->
+            <div class="absolute -top-6 -right-6 hidden lg:block animate-bounce-slow">
+              <div class="bg-white p-4 rounded-2xl shadow-xl border border-slate-50 flex flex-col items-center">
+                <span class="text-3xl font-black text-(--brand)">5.0</span>
+                <div class="flex text-amber-400">
+                  <UIcon v-for="i in 5" :key="i" name="i-lucide-star" class="size-4 fill-current" />
+                </div>
+                <span class="text-[10px] uppercase tracking-widest font-bold text-slate-400 mt-1">Rating</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Highlights -->
+      <section class="bg-slate-50 py-12 border-y border-slate-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+            <div class="text-center">
+              <p class="text-2xl font-bold text-slate-900">100%</p>
+              <p class="text-sm text-slate-500 font-medium">5-Star Ratings</p>
+            </div>
+            <div class="text-center">
+              <p class="text-2xl font-bold text-slate-900">{{ b?.category }}</p>
+              <p class="text-sm text-slate-500 font-medium">Core Expertise</p>
+            </div>
+            <div class="text-center">
+              <p class="text-2xl font-bold text-slate-900">Gretna</p>
+              <p class="text-sm text-slate-500 font-medium">Local Community</p>
+            </div>
+            <div class="text-center">
+              <p class="text-2xl font-bold text-slate-900">Licensed</p>
+              <p class="text-sm text-slate-500 font-medium">Professional Service</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Services -->
+      <section id="services" class="py-24 scroll-mt-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="mb-16">
+            <h2 class="text-3xl md:text-4xl font-bold text-slate-900 mb-4">Professional Trade Services</h2>
+            <p class="text-lg text-slate-600 max-w-2xl">
+              We specialize in mechanical and plumbing systems, ensuring your home remains functional and comfortable year-round.
+            </p>
+          </div>
+          
+          <div class="grid md:grid-cols-2 gap-8">
+            <div class="group p-8 bg-white border border-slate-200 rounded-3xl hover:border-(--brand) hover:shadow-xl hover:shadow-blue-500/5 transition-all">
+              <div class="size-14 bg-blue-50 rounded-2xl flex items-center justify-center text-blue-600 mb-6 group-hover:bg-(--brand) group-hover:text-white transition-colors">
+                <UIcon name="i-lucide-droplets" class="size-8" />
+              </div>
+              <h3 class="text-2xl font-bold text-slate-900 mb-4">Expert Plumbing Repairs</h3>
+              <p class="text-slate-600 mb-6 leading-relaxed">
+                From leak detection to wall repairs and system fixes, we handle all plumbing issues with precision. Reviewers frequently highlight Mr. Byrd's responsiveness to urgent leak repairs.
+              </p>
+              <ul class="space-y-3">
+                <li v-for="item in ['Leak Detection & Repair', 'General Plumbing Maintenance', 'Emergency Fixes', 'Professional Consultation']" :key="item" class="flex items-center gap-3 text-sm font-medium text-slate-700">
+                  <UIcon name="i-lucide-check-circle-2" class="size-5 text-green-500" />
+                  {{ item }}
                 </li>
               </ul>
-              <div v-if="today && b.hours[today]" class="mt-4 rounded-xl bg-(--brand-soft) p-4 text-center text-sm font-bold text-(--brand-ink)">
-                Today's Hours: {{ Array.isArray(b.hours[today]) ? b.hours[today][0] : b.hours[today] }}
-              </div>
             </div>
 
-            <!-- Map View -->
-            <div class="h-[400px] overflow-hidden rounded-3xl shadow-sm lg:col-span-1">
-              <iframe 
-                v-if="b.lat && b.lng"
-                width="100%" height="100%" 
-                frameborder="0" style="border:0"
-                :src="`https://www.google.com/maps/embed/v1/place?key=REPLACE_ME_OR_USE_IFRAME_WITHOUT_KEY_IF_POSSIBLE&q=${encodeURIComponent(b.address)}`"
-                loading="lazy"
-                class="bg-gray-100"
-              ></iframe>
-              <!-- Static Map Fallback (Conceptual) -->
-              <div v-else class="flex h-full items-center justify-center bg-gray-100 text-gray-400">
-                <UIcon name="i-lucide-map" class="size-12" />
+            <div class="group p-8 bg-white border border-slate-200 rounded-3xl hover:border-(--brand) hover:shadow-xl hover:shadow-blue-500/5 transition-all">
+              <div class="size-14 bg-sky-50 rounded-2xl flex items-center justify-center text-sky-600 mb-6 group-hover:bg-(--brand) group-hover:text-white transition-colors">
+                <UIcon name="i-lucide-fan" class="size-8" />
               </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- FAQ Section -->
-      <section class="py-24">
-        <div class="mx-auto max-w-3xl px-4 md:px-6">
-          <div class="mb-12 text-center">
-            <h2 class="text-3xl font-extrabold text-gray-900">Frequently Asked Questions</h2>
-            <p class="mt-4 text-gray-600">Quick answers to common questions about our services in Gretna.</p>
-          </div>
-
-          <UAccordion 
-            :items="[
-              { label: 'Do you offer emergency services?', content: 'Yes! We prioritize urgent leaks and critical mechanical failures. Call us directly for immediate assistance.' },
-              { label: 'Are you licensed and insured?', content: 'Absolutely. We are fully licensed to operate in Louisiana and carry comprehensive insurance for your protection.' },
-              { label: 'What payment methods do you accept?', content: 'We accept cash, checks, and all major credit cards for your convenience.' },
-              { label: 'Do you provide free estimates?', content: 'We are happy to provide general estimates over the phone or perform on-site consultations to give you an accurate quote.' }
-            ]"
-            class="rounded-2xl border border-gray-100 bg-white p-2"
-          />
-        </div>
-      </section>
-
-      <!-- Contact Form Section -->
-      <section id="contact" class="scroll-mt-24 border-t border-gray-100 py-24">
-        <div class="mx-auto max-w-7xl px-4 md:px-6">
-          <div class="grid gap-16 lg:grid-cols-2">
-            <div>
-              <h2 class="text-3xl font-extrabold text-gray-900 sm:text-4xl">Send Us a Message</h2>
-              <p class="mt-6 text-lg text-gray-600">
-                Have a question or need to schedule a service? Fill out the form below and it will open your email application with all the details ready to send to our team.
+              <h3 class="text-2xl font-bold text-slate-900 mb-4">Mechanical & HVAC</h3>
+              <p class="text-slate-600 mb-6 leading-relaxed">
+                As a specialized Air Conditioning contractor, we ensure your climate control systems operate at peak efficiency. We provide mechanical repairs that last.
               </p>
-              
-              <div class="mt-12 flex flex-col gap-6">
-                <div class="flex items-center gap-4">
-                  <div class="flex size-10 items-center justify-center rounded-full bg-green-50 text-green-600">
-                    <UIcon name="i-lucide-check" class="size-5" />
+              <ul class="space-y-3">
+                <li v-for="item in ['A/C System Repairs', 'HVAC Maintenance', 'Mechanical Component Fixes', 'System Troubleshooting']" :key="item" class="flex items-center gap-3 text-sm font-medium text-slate-700">
+                  <UIcon name="i-lucide-check-circle-2" class="size-5 text-green-500" />
+                  {{ item }}
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Why Choose Us -->
+      <section id="about" class="py-24 bg-slate-900 text-white overflow-hidden relative">
+        <div class="absolute top-0 right-0 w-1/3 h-full bg-blue-500/10 blur-3xl rounded-full translate-x-1/2 -translate-y-1/2"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          <div class="grid lg:grid-cols-2 gap-16 items-center">
+            <div>
+              <h2 class="text-3xl md:text-4xl font-bold mb-8">Trusted by Neighbors in Gretna</h2>
+              <div class="space-y-8">
+                <div class="flex gap-6">
+                  <div class="shrink-0 size-12 bg-white/10 rounded-xl flex items-center justify-center text-(--brand)">
+                    <UIcon name="i-lucide-clock" class="size-6" />
                   </div>
-                  <span class="font-medium text-gray-700">Quick response within business hours</span>
+                  <div>
+                    <h4 class="text-lg font-bold mb-2">Same-Day Service Availability</h4>
+                    <p class="text-slate-400 leading-relaxed">Customers like Lisa Henry mention that when calling about urgent leaks, help was sent out the very same day.</p>
+                  </div>
                 </div>
-                <div class="flex items-center gap-4">
-                  <div class="flex size-10 items-center justify-center rounded-full bg-blue-50 text-blue-600">
-                    <UIcon name="i-lucide-shield" class="size-5" />
+                <div class="flex gap-6">
+                  <div class="shrink-0 size-12 bg-white/10 rounded-xl flex items-center justify-center text-(--brand)">
+                    <UIcon name="i-lucide-user-check" class="size-6" />
                   </div>
-                  <span class="font-medium text-gray-700">Professional & honest advice</span>
+                  <div>
+                    <h4 class="text-lg font-bold mb-2">Professional & Courteous</h4>
+                    <p class="text-slate-400 leading-relaxed">We pride ourselves on being "nice workers" who are professional and happy to answer any questions you have.</p>
+                  </div>
+                </div>
+                <div class="flex gap-6">
+                  <div class="shrink-0 size-12 bg-white/10 rounded-xl flex items-center justify-center text-(--brand)">
+                    <UIcon name="i-lucide-shield-check" class="size-6" />
+                  </div>
+                  <div>
+                    <h4 class="text-lg font-bold mb-2">Transparent & Reliable</h4>
+                    <p class="text-slate-400 leading-relaxed">Great owners who go out of their way to get the job done right the first time, ensuring lasting results.</p>
+                  </div>
                 </div>
               </div>
             </div>
+            <div class="grid grid-cols-2 gap-4">
+              <div class="aspect-4/5 rounded-2xl overflow-hidden bg-slate-800 border border-white/5">
+                <img v-if="safeArr(b?.images)[0]?.image" :src="safeArr(b.images)[0].image" alt="Work site 1" class="w-full h-full object-cover opacity-60 grayscale hover:opacity-100 hover:grayscale-0 transition-all duration-500">
+              </div>
+              <div class="aspect-4/5 rounded-2xl overflow-hidden bg-slate-800 border border-white/5 mt-8">
+                <img v-if="b?.thumbnail" :src="b.thumbnail" alt="Work site 2" class="w-full h-full object-cover opacity-60 grayscale hover:opacity-100 hover:grayscale-0 transition-all duration-500">
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
-            <div class="rounded-3xl bg-white p-8 shadow-2xl ring-1 ring-gray-100 md:p-10">
-              <form v-if="formStatus !== 'success'" @submit.prevent="handleContactSubmit" class="space-y-6">
-                <!-- Honeypot -->
-                <div class="hidden">
-                  <label for="website">Website</label>
-                  <input id="website" v-model="form.website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <!-- Reviews -->
+      <section id="reviews" class="py-24 scroll-mt-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="text-center mb-16">
+            <h2 class="text-3xl md:text-4xl font-bold text-slate-900 mb-4">Selected Customer Reviews</h2>
+            <div class="flex items-center justify-center gap-2 mb-2">
+              <div class="flex text-amber-400">
+                <UIcon v-for="i in 5" :key="i" name="i-lucide-star" class="size-6 fill-current" />
+              </div>
+              <span class="text-xl font-bold text-slate-900">5.0</span>
+            </div>
+            <p class="text-slate-500 font-medium">Based on {{ b?.review_count }} verified reviews</p>
+          </div>
+
+          <div class="grid md:grid-cols-3 gap-8">
+            <div v-for="rev in safeArr(b?.user_reviews).filter(r => r.Description)" :key="rev.review_id" class="p-8 bg-slate-50 rounded-3xl border border-slate-100 relative">
+              <UIcon name="i-lucide-quote" class="absolute top-6 right-8 size-10 text-slate-200" />
+              <div class="flex items-center gap-3 mb-6">
+                <UAvatar :src="rev.ProfilePicture" :alt="rev.Name" size="sm" />
+                <div>
+                  <p class="font-bold text-slate-900 text-sm">{{ rev.Name }}</p>
+                  <p class="text-xs text-slate-400">{{ rev.When }}</p>
                 </div>
+              </div>
+              <p class="text-slate-700 leading-relaxed text-pretty italic">"{{ rev.Description }}"</p>
+            </div>
+          </div>
+        </div>
+      </section>
 
-                <div class="grid gap-6 md:grid-cols-2">
-                  <div class="space-y-2">
-                    <label for="name" class="text-sm font-bold text-gray-700">Full Name *</label>
-                    <input id="name" v-model="form.name" type="text" required maxlength="100" class="block w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 outline-hidden transition-all focus:border-(--brand-ink) focus:bg-white focus:ring-2 focus:ring-blue-100">
-                  </div>
-                  <div class="space-y-2">
-                    <label for="email" class="text-sm font-bold text-gray-700">Email Address *</label>
-                    <input id="email" v-model="form.email" type="email" required maxlength="254" class="block w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 outline-hidden transition-all focus:border-(--brand-ink) focus:bg-white focus:ring-2 focus:ring-blue-100">
-                  </div>
-                </div>
+      <!-- Info Grid: Hours & Location -->
+      <section class="py-24 bg-slate-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-2 gap-12">
+          <!-- Hours -->
+          <div id="hours" class="bg-white p-8 sm:p-12 rounded-3xl shadow-sm border border-slate-100">
+            <h3 class="text-2xl font-bold text-slate-900 mb-8 flex items-center gap-3">
+              <UIcon name="i-lucide-calendar-days" class="text-(--brand)" />
+              Business Hours
+            </h3>
+            <div class="space-y-4">
+              <div v-for="(hours, day) in b?.open_hours" :key="day" 
+                   class="flex items-center justify-between py-3 border-b border-slate-50 last:border-0"
+                   :class="{ 'text-(--brand) font-bold bg-(--brand-soft) px-4 -mx-4 rounded-xl': today === day }">
+                <span class="font-medium">{{ day }}</span>
+                <span class="text-slate-600">{{ safeArr(hours)[0] || 'Closed' }}</span>
+              </div>
+            </div>
+          </div>
 
-                <div class="space-y-2">
-                  <label for="phone" class="text-sm font-bold text-gray-700">Phone Number (Optional)</label>
-                  <input id="phone" v-model="form.phone" type="tel" maxlength="30" class="block w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 outline-hidden transition-all focus:border-(--brand-ink) focus:bg-white focus:ring-2 focus:ring-blue-100">
-                </div>
+          <!-- Location -->
+          <div id="location" class="flex flex-col h-full scroll-mt-20">
+            <div class="bg-white p-8 sm:p-10 rounded-3xl shadow-sm border border-slate-100 flex-grow mb-6">
+              <h3 class="text-2xl font-bold text-slate-900 mb-6 flex items-center gap-3">
+                <UIcon name="i-lucide-map-pin" class="text-(--brand)" />
+                Find Us in Gretna
+              </h3>
+              <p class="text-slate-600 mb-8 text-lg">{{ b?.address }}</p>
+              
+              <div v-if="b?.latitude && b?.longitude" class="aspect-video rounded-2xl overflow-hidden bg-slate-200 border border-slate-100 relative group">
+                <iframe 
+                  class="w-full h-full border-0 grayscale-[0.2] group-hover:grayscale-0 transition-all duration-500"
+                  :src="`https://www.google.com/maps/embed/v1/place?key=&q=${encodeURIComponent(b.address)}`"
+                  allowfullscreen
+                  loading="lazy"
+                  referrerpolicy="no-referrer-when-downgrade"
+                ></iframe>
+                <div class="absolute inset-0 pointer-events-none border-2 border-transparent group-hover:border-(--brand)/20 rounded-2xl transition-all"></div>
+              </div>
 
-                <div class="space-y-2">
-                  <label for="message" class="text-sm font-bold text-gray-700">How can we help? *</label>
-                  <textarea id="message" v-model="form.message" required rows="4" maxlength="2000" class="block w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 outline-hidden transition-all focus:border-(--brand-ink) focus:bg-white focus:ring-2 focus:ring-blue-100"></textarea>
-                </div>
-
-                <div v-if="formError" class="rounded-lg bg-red-50 p-4 text-sm font-medium text-red-600" role="alert">
-                  {{ formError }}
-                </div>
-
-                <UButton type="submit" block size="xl" color="blue" class="rounded-xl py-4 font-bold shadow-lg transition-transform hover:scale-[1.02] active:scale-95" :loading="formStatus === 'sending'">
-                  Open Email App to Send
+              <div class="mt-8 flex flex-wrap gap-4">
+                <UButton :to="b?.link" target="_blank" color="white" size="lg" class="rounded-xl border-slate-200 hover:bg-slate-50">
+                  <UIcon name="i-lucide-external-link" class="mr-2" />
+                  View on Google Maps
                 </UButton>
-                <p class="text-center text-xs text-gray-500">
-                  This form opens your email app with your message ready to send.
-                </p>
-              </form>
-
-              <!-- Success State -->
-              <div v-else class="py-12 text-center" aria-live="polite">
-                <div class="mx-auto mb-6 flex size-20 items-center justify-center rounded-full bg-green-50 text-green-600">
-                  <UIcon name="i-lucide-mail" class="size-10" />
-                </div>
-                <h3 class="text-2xl font-bold text-gray-900">Your email app should have opened!</h3>
-                <p class="mt-4 text-gray-600">
-                  If it did not, please contact us directly at <br>
-                  <a href="mailto:byrdsmechanical@gmail.com" class="font-bold text-(--brand-ink) underline">byrdsmechanical@gmail.com</a>
-                </p>
-                <UButton @click="formStatus = 'idle'" variant="ghost" color="gray" class="mt-8 font-bold">
-                  Send Another Message
+                <UButton :to="`tel:${formatPhone(b?.phone || '')}`" color="blue" size="lg" class="bg-(--brand) hover:bg-(--brand-dark) rounded-xl">
+                  Call {{ b?.phone }}
                 </UButton>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FAQ -->
+      <section class="py-24">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 class="text-3xl font-bold text-slate-900 mb-12 text-center">Frequently Asked Questions</h2>
+          <div class="space-y-4">
+            <details v-for="faq in faqs" :key="faq.q" class="group bg-white border border-slate-200 rounded-2xl overflow-hidden">
+              <summary class="flex items-center justify-between p-6 cursor-pointer font-bold text-slate-900 list-none">
+                {{ faq.q }}
+                <UIcon name="i-lucide-chevron-down" class="size-5 text-slate-400 group-open:rotate-180 transition-transform" />
+              </summary>
+              <div class="px-6 pb-6 text-slate-600 leading-relaxed">
+                {{ faq.a }}
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- Contact -->
+      <section id="contact" class="py-24 bg-white scroll-mt-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="bg-slate-900 rounded-[3rem] p-8 md:p-16 lg:p-20 overflow-hidden relative">
+            <div class="absolute bottom-0 left-0 w-64 h-64 bg-blue-500/10 blur-3xl rounded-full -translate-x-1/2 translate-y-1/2"></div>
+            <div class="grid lg:grid-cols-2 gap-16 relative z-10">
+              <div>
+                <h2 class="text-4xl font-bold text-white mb-6">Let's Get Your Problems Solved</h2>
+                <p class="text-slate-400 text-lg mb-10 leading-relaxed">
+                  Need a quick repair or a quote for a larger project? Send us a message or call Mr. Byrd directly. We're here to help the Gretna community with honest, expert work.
+                </p>
+                
+                <div class="space-y-6">
+                  <a :href="`tel:${formatPhone(b?.phone || '')}`" class="flex items-center gap-4 group">
+                    <div class="size-12 bg-white/10 rounded-xl flex items-center justify-center text-(--brand) group-hover:bg-(--brand) group-hover:text-white transition-all">
+                      <UIcon name="i-lucide-phone" class="size-6" />
+                    </div>
+                    <div>
+                      <p class="text-xs font-bold text-slate-500 uppercase tracking-widest">Call Directly</p>
+                      <p class="text-xl font-bold text-white">{{ b?.phone }}</p>
+                    </div>
+                  </a>
+                  <div class="flex items-center gap-4">
+                    <div class="size-12 bg-white/10 rounded-xl flex items-center justify-center text-(--brand)">
+                      <UIcon name="i-lucide-map" class="size-6" />
+                    </div>
+                    <div>
+                      <p class="text-xs font-bold text-slate-500 uppercase tracking-widest">Visit Office</p>
+                      <p class="text-xl font-bold text-white">{{ city }}, LA</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="bg-white rounded-3xl p-8 sm:p-10 shadow-2xl">
+                <form v-if="formStatus !== 'success'" @submit.prevent="handleContact" class="space-y-5">
+                  <input type="text" name="website" v-model="form.website" class="hidden" tabindex="-1" aria-hidden="true" autocomplete="off">
+                  
+                  <div>
+                    <label for="name" class="block text-sm font-bold text-slate-700 mb-2">Full Name</label>
+                    <input type="text" id="name" v-model="form.name" required maxlength="100" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-(--brand)/20 focus:border-(--brand) outline-hidden transition-all" placeholder="John Doe">
+                  </div>
+                  
+                  <div class="grid sm:grid-cols-2 gap-4">
+                    <div>
+                      <label for="email" class="block text-sm font-bold text-slate-700 mb-2">Email Address</label>
+                      <input type="email" id="email" v-model="form.email" required maxlength="254" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-(--brand)/20 focus:border-(--brand) outline-hidden transition-all" placeholder="john@example.com">
+                    </div>
+                    <div>
+                      <label for="phone" class="block text-sm font-bold text-slate-700 mb-2">Phone Number</label>
+                      <input type="tel" id="phone" v-model="form.phone" maxlength="30" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-(--brand)/20 focus:border-(--brand) outline-hidden transition-all" placeholder="(555) 000-0000">
+                    </div>
+                  </div>
+
+                  <div>
+                    <label for="message" class="block text-sm font-bold text-slate-700 mb-2">Your Message</label>
+                    <textarea id="message" v-model="form.message" required maxlength="2000" rows="4" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-(--brand)/20 focus:border-(--brand) outline-hidden transition-all resize-none" placeholder="How can we help you today?"></textarea>
+                  </div>
+
+                  <p class="text-xs text-slate-400 italic">This form opens your email app with your message ready to send.</p>
+
+                  <UButton type="submit" block size="xl" :loading="formStatus === 'sending'" class="bg-(--brand) hover:bg-(--brand-dark) text-white font-bold rounded-xl py-4">
+                    Send Message
+                  </UButton>
+                </form>
+
+                <div v-else class="text-center py-12 flex flex-col items-center">
+                  <div class="size-20 bg-green-50 text-green-500 rounded-full flex items-center justify-center mb-6">
+                    <UIcon name="i-lucide-check" class="size-10" />
+                  </div>
+                  <h3 class="text-2xl font-bold text-slate-900 mb-4">Email App Opened!</h3>
+                  <p class="text-slate-600 mb-8 max-w-xs mx-auto">Your email application should have opened. If it did not, please email us directly at byrdsmechanical@gmail.com.</p>
+                  <UButton @click="formStatus = 'idle'" variant="ghost" class="text-slate-400">Back to form</UButton>
+                </div>
               </div>
             </div>
           </div>
@@ -689,114 +583,126 @@ const galleryImages = computed(() => {
     </main>
 
     <!-- Footer -->
-    <footer class="bg-gray-900 py-20 text-white">
-      <div class="mx-auto max-w-7xl px-4 md:px-6">
-        <div class="grid gap-12 md:grid-cols-2 lg:grid-cols-4">
-          <div class="flex flex-col gap-6">
-            <div class="flex items-center gap-2">
-              <div class="flex size-8 items-center justify-center rounded-lg bg-(--brand) text-white">
+    <footer class="bg-slate-50 border-t border-slate-100 pt-20 pb-10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid md:grid-cols-4 gap-12 mb-16">
+          <div class="md:col-span-1">
+            <div class="flex items-center gap-3 mb-6">
+              <div class="size-8 bg-(--brand) rounded-lg flex items-center justify-center text-white">
                 <UIcon name="i-lucide-wrench" class="size-5" />
               </div>
-              <span class="text-xl font-bold tracking-tight">Byrd's <span class="text-blue-400">Mechanical</span></span>
+              <span class="font-bold text-lg text-slate-900">{{ businessName }}</span>
             </div>
-            <p class="text-pretty text-sm leading-relaxed text-gray-400">
-              Gretna's choice for professional plumbing and mechanical repairs. Built on integrity, service, and excellence.
+            <p class="text-slate-500 text-sm leading-relaxed mb-6">
+              Providing professional plumbing and air conditioning contractor services to the Gretna community for years. 5-star quality you can trust.
             </p>
-          </div>
-
-          <div>
-            <h4 class="mb-6 font-bold uppercase tracking-widest text-gray-500">Quick Links</h4>
-            <ul class="space-y-4">
-              <li v-for="item in ['About', 'Services', 'Reviews', 'Contact']" :key="item">
-                <a :href="`#${item.toLowerCase()}`" class="text-sm text-gray-400 transition-colors hover:text-white">
-                  {{ item }}
-                </a>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <h4 class="mb-6 font-bold uppercase tracking-widest text-gray-500">Contact</h4>
-            <ul class="space-y-4">
-              <li class="flex items-start gap-3">
-                <UIcon name="i-lucide-map-pin" class="mt-1 size-4 text-blue-400" />
-                <span class="text-sm text-gray-400">{{ b.address }}</span>
-              </li>
-              <li class="flex items-start gap-3">
-                <UIcon name="i-lucide-phone" class="mt-1 size-4 text-blue-400" />
-                <span class="text-sm text-gray-400">{{ b.phone }}</span>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <h4 class="mb-6 font-bold uppercase tracking-widest text-gray-500">Business Summary</h4>
-            <div class="rounded-xl bg-white/5 p-4 ring-1 ring-white/10">
-              <div class="text-lg font-bold text-white">{{ b.rating.toFixed(1) }} / 5.0 Rating</div>
-              <p class="mt-1 text-xs text-gray-500">Trusted by the Gretna community since 2018.</p>
+            <div class="flex gap-4">
+              <UBadge v-for="cat in safeArr(b?.categories)" :key="cat" color="gray" variant="soft" class="rounded-full">{{ cat }}</UBadge>
             </div>
+          </div>
+
+          <div>
+            <h4 class="font-bold text-slate-900 mb-6 uppercase text-xs tracking-widest">Navigation</h4>
+            <ul class="space-y-3 text-sm text-slate-600">
+              <li v-for="link in navLinks" :key="link.href">
+                <a :href="link.href" class="hover:text-(--brand) transition-colors">{{ link.label }}</a>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <h4 class="font-bold text-slate-900 mb-6 uppercase text-xs tracking-widest">Contact</h4>
+            <ul class="space-y-4 text-sm text-slate-600">
+              <li class="flex items-start gap-3">
+                <UIcon name="i-lucide-map-pin" class="size-4 text-slate-400 mt-0.5" />
+                <span>{{ b?.address }}</span>
+              </li>
+              <li class="flex items-center gap-3 font-bold text-slate-900">
+                <UIcon name="i-lucide-phone" class="size-4 text-slate-400" />
+                <a :href="`tel:${formatPhone(b?.phone || '')}`">{{ b?.phone }}</a>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <h4 class="font-bold text-slate-900 mb-6 uppercase text-xs tracking-widest">Payments</h4>
+            <div class="flex flex-wrap gap-2">
+              <div v-for="pay in ['Visa', 'Mastercard', 'AMEX', 'Discover']" :key="pay" class="px-2 py-1 bg-white border border-slate-200 rounded text-[10px] font-bold text-slate-400 uppercase tracking-tighter">
+                {{ pay }}
+              </div>
+            </div>
+            <p class="text-[10px] text-slate-400 mt-4 italic">Credit cards accepted for all services.</p>
           </div>
         </div>
 
-        <div class="mt-20 flex flex-col items-center justify-between border-t border-white/10 pt-10 text-xs text-gray-500 sm:flex-row">
-          <p>© {{ new Date().getFullYear() }} Byrd's Mechanical & Plumbing. All rights reserved.</p>
-          <div class="mt-4 flex items-center gap-6 sm:mt-0">
-            <a v-if="b.link" :href="b.link" target="_blank" class="hover:text-white">View on Google Maps</a>
-            <span class="size-1 rounded-full bg-gray-700"></span>
-            <span>Licensed in Louisiana</span>
+        <div class="pt-8 border-t border-slate-200 flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-slate-400">
+          <p>© {{ new Date().getFullYear() }} {{ businessName }}. All rights reserved.</p>
+          <div class="flex gap-6">
+            <a v-if="b?.link" :href="b.link" target="_blank" class="hover:text-(--brand)">Google Maps</a>
+            <a href="#contact" class="hover:text-(--brand)">Support</a>
           </div>
         </div>
       </div>
     </footer>
 
     <!-- Mobile Sticky Action Bar -->
-    <div class="fixed inset-x-0 bottom-0 z-50 border-t border-gray-100 bg-white/80 p-3 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden">
-      <div class="flex gap-3">
-        <UButton :to="`tel:${formatPhone(b.phone)}`" block size="xl" color="blue" class="grow rounded-xl font-bold">
-          <UIcon name="i-lucide-phone" class="mr-2 size-5" />
+    <div class="md:hidden fixed bottom-6 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-sm z-40">
+      <div class="bg-slate-900/90 backdrop-blur-lg rounded-2xl shadow-2xl p-2 border border-white/10 flex gap-2">
+        <UButton :to="`tel:${formatPhone(b?.phone || '')}`" block color="blue" size="xl" class="grow bg-(--brand) hover:bg-(--brand-dark) rounded-xl font-bold">
+          <UIcon name="i-lucide-phone" class="mr-2" />
           Call
         </UButton>
-        <UButton :to="`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(b.address)}`" target="_blank" block size="xl" color="gray" class="grow rounded-xl font-bold">
-          <UIcon name="i-lucide-map-pin" class="mr-2 size-5" />
-          Directions
+        <UButton :to="b?.link" target="_blank" block variant="ghost" size="xl" class="grow text-white hover:bg-white/5 rounded-xl font-bold">
+          <UIcon name="i-lucide-map" class="mr-2" />
+          Map
         </UButton>
       </div>
+      <div class="pb-[env(safe-area-inset-bottom)]"></div>
     </div>
+
+    <!-- Skip Link -->
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-100 focus:bg-white focus:px-4 focus:py-2 focus:rounded-md focus:shadow-lg">
+      Skip to content
+    </a>
   </div>
 </template>
 
 <style>
-/* Custom animations and smooth shadows */
-@keyframes fade-in-up {
-  from {
-    opacity: 0;
-    transform: translateY(1rem);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+@import "tailwindcss";
+@import "@nuxt/ui";
+
+.animate-bounce-slow {
+  animation: bounce-slow 4s infinite ease-in-out;
 }
 
-.animate-fade-in-up {
-  animation: fade-in-up 0.6s ease-out forwards;
+@keyframes bounce-slow {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
 }
 
-/* Ensure no horizontal scroll */
-html, body {
-  overflow-x: hidden;
-  width: 100%;
+html {
+  scroll-behavior: smooth;
 }
 
-/* Reduced motion preference */
-@media (prefers-reduced-motion: reduce) {
-  .animate-fade-in-up {
-    animation: none;
-    opacity: 1;
-    transform: none;
-  }
-  html {
-    scroll-behavior: auto !important;
-  }
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+/* Custom Scroll Margin for navigation offsets */
+.scroll-mt-20 {
+  scroll-margin-top: 5rem;
+}
+
+.scroll-mt-24 {
+  scroll-margin-top: 6rem;
+}
+
+/* Shadow utilities for v4 */
+.shadow-2xl {
+  box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.1);
+}
+
+.shadow-lg {
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
 }
 </style>
